@@ -1,0 +1,73 @@
+LOG_PATTERN = re.compile(
+    r"(\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}:\d{2})\s+(INFO|ERROR)\s+(.*)",
+    re.IGNORECASE
+)
+
+==========
+
+level = level.upper() 
+
+=============
+
+def analyze_log():
+
+    if not os.path.exists(LOG_FILE):
+        result_label.config(text="❌ Log file not found", fg="red")
+        return
+
+    info_count = 0
+    error_count = 0
+
+    info_list = []
+    errors_list = []
+
+    output_box.delete(1.0, tk.END)
+
+    with open(LOG_FILE, "r", encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            match = LOG_PATTERN.match(line)
+            if not match:
+                continue
+
+            timestamp, level, message = match.groups()
+            level = level.upper()
+
+            if level == "INFO":
+                info_count += 1
+                info_list.append(f"{timestamp} | {message}")
+
+            elif level == "ERROR":
+                error_count += 1
+                errors_list.append(f"{timestamp} | {message}")
+
+    # -------- Display Output -------- #
+
+    output_box.insert(tk.END, "===== ERRORS =====\n\n")
+    if errors_list:
+        for e in errors_list:
+            output_box.insert(tk.END, e + "\n")
+    else:
+        output_box.insert(tk.END, "No Errors Found ✅\n")
+
+    output_box.insert(tk.END, "\n===== INFO =====\n\n")
+    if info_list:
+        for i in info_list:
+            output_box.insert(tk.END, i + "\n")
+    else:
+        output_box.insert(tk.END, "No Info Found ✅\n")
+
+    # -------- Update Summary -------- #
+    info_label.config(text=f"Info: {info_count}")
+    error_label.config(text=f"Errors: {error_count}")
+
+    # -------- Final Result -------- #
+    if error_count > 0:
+        result = "❌ Operation Failed"
+        color = "red"
+    else:
+        result = "✅ Operation Successful"
+        color = "green"
+
+    result_label.config(text=result, fg=color)
+
+6364629339
